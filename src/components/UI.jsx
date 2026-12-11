@@ -6,8 +6,28 @@ export function Reveal({children, className = '', ...props}) {
   const reduced = useReducedMotion();
   return <motion.div className={className} initial={reduced ? false : {opacity: 0, y: 24}} whileInView={{opacity: 1, y: 0}} viewport={{once: true, amount: .12}} transition={{duration: .65, ease: [.2,.7,.2,1]}} {...props}>{children}</motion.div>;
 }
+// Word-by-word entrance that keeps the final typography and natural wrapping.
+export function AnimatedHeading({ children, className = '' }) {
+  const reduced = useReducedMotion();
+  const words = children.split(/\s+/);
+  return (
+    <motion.h2
+      className={className}
+      aria-label={children}
+      initial={reduced ? false : 'hidden'}
+      whileInView="visible"
+      viewport={{ once: true, amount: .25 }}
+      variants={{ hidden: {}, visible: { transition: { staggerChildren: .028 } } }}
+    >
+      {words.map((word, index) => <span key={index} aria-hidden="true"><span className="text-reveal-mask"><motion.span className="text-reveal-word" variants={{ hidden: { y: '110%', opacity: 0 }, visible: { y: '0%', opacity: 1 } }} transition={{ duration: reduced ? 0 : .65, ease: [.22, 1, .36, 1] }}>{word}</motion.span></span>{index < words.length - 1 ? ' ' : ''}</span>)}
+    </motion.h2>
+  );
+}
 export function Brand({onClick}) { return <a className="brand" href="#home" onClick={onClick} aria-label="Markly home"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 8l5 5 5-8 5 8 5-5-2 13H6Z" fill="currentColor"/><path d="m9 17 5-6 5 6" stroke="white" fill="none" strokeWidth="1.4"/></svg><span>Markly</span></a>; }
-export function Button({children='Shop now', onClick, dark=false, ...props}) {return <button className={`button ${dark?'button-dark':''}`} onClick={onClick} {...props}>{children}</button>;}
+export function Button({children='Shop now', onClick, dark=false, ...props}) {
+  const reduced = useReducedMotion();
+  return <motion.button className={`button ${dark?'button-dark':''}`} onClick={onClick} whileHover={reduced ? undefined : { y: -2 }} whileTap={reduced ? undefined : { scale: .97 }} transition={{ duration: .18 }} {...props}>{children}</motion.button>;
+}
 export function Modal({content, onClose, onAdd}) {
   const closeRef=useRef(null);
   const [quantity,setQuantity]=useState(1);
